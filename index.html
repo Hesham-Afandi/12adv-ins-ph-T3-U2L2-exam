@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💥 Grade 12 Advanced Physics - Nuclear Decay and Reactions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        body.en-mode { font-family: 'Inter', sans-serif; }
+        .correct { background-color: #dcfce7 !important; border-color: #16a34a !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .math { font-family: 'Times New Roman', serif; letter-spacing: 0.5px; direction: ltr; display: inline-block; font-style: italic; }
+        .timer-warning { color: #dc2626 !important; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.7; } }
+        @media print { .no-print { display: none !important; } }
+        .success-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.875rem; }
+        .grade-excellent { background: #dcfce7; color: #166534; }
+        .grade-good { background: #fef3c7; color: #92400e; }
+        .grade-pass { background: #dbeafe; color: #1e40af; }
+        .grade-fail { background: #fee2e2; color: #991b1b; }
+        .lang-switch {
+            position: fixed; top: 16px; left: 16px; z-index: 100;
+            background: white; padding: 6px; border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; gap: 4px;
+            border: 2px solid #dc2626;
+        }
+        [dir="ltr"] .lang-switch { left: auto; right: 16px; }
+        .lang-btn {
+            padding: 6px 14px; border-radius: 20px; cursor: pointer; font-weight: bold;
+            transition: all 0.3s; border: none; font-size: 0.875rem;
+            background: transparent; color: #6b7280;
+        }
+        .lang-btn.active { background: #dc2626; color: white; box-shadow: 0 2px 6px rgba(220,38,38,0.4); }
+        .lang-btn:hover:not(.active) { background: #fef2f2; color: #dc2626; }
+        .shuffle-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 p-4 md:p-8 min-h-screen">
+
+    <div class="lang-switch no-print">
+        <button class="lang-btn active" onclick="setLanguage('ar')" id="btn-ar">عربي</button>
+        <button class="lang-btn" onclick="setLanguage('en')" id="btn-en">EN</button>
+    </div>
+
+    <div id="timer-container" class="max-w-4xl mx-auto mb-4 text-center no-print">
+        <div class="bg-white p-4 rounded-xl shadow-md inline-block border-2 border-red-100">
+            <span class="text-gray-600 ml-2" data-ar="⏱️ الوقت المتبقي:" data-en="⏱️ Time Remaining:">⏱️ الوقت المتبقي:</span>
+            <span id="timer" class="text-2xl font-bold text-red-600 font-mono">60:00</span>
+            <span class="shuffle-badge" data-ar="🔀 أسئلة عشوائية" data-en="🔀 Random Questions">🔀 أسئلة عشوائية</span>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-3 justify-center no-print">
+        <button onclick="toggleAnswers()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="👁️ إظهار / إخفاء الإجابات" data-en="👁️ Show / Hide Answers">👁️ إظهار / إخفاء الإجابات</button>
+        <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🖨️ طباعة / PDF" data-en="🖨️ Print / PDF">🖨️ طباعة / PDF</button>
+        <button onclick="reshuffleExam()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🔀 إعادة خلط الأسئلة" data-en="🔀 Reshuffle Questions">🔀 إعادة خلط الأسئلة</button>
+    </div>
+
+    <header class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-md mb-8 border-r-4 border-red-600">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2" data-ar="💥 فيزياء الصف الثاني عشر متقدم - Inspire" data-en="💥 Grade 12 Advanced Physics - Inspire">💥 فيزياء الصف الثاني عشر متقدم - Inspire</h1>
+            <h2 class="text-lg text-red-600 font-semibold" data-ar="الوحدة الثانية: الاضمحلال النووي والتفاعلات" data-en="Unit 2: Nuclear Decay and Reactions">الوحدة الثانية: الاضمحلال النووي والتفاعلات</h2>
+            <p class="text-sm text-gray-600 mt-2" data-ar="الاضمحلال الإشعاعي، ألفا، بيتا، جاما، عمر النصف، الانشطار، والاندماج" data-en="Radioactive Decay, Alpha, Beta, Gamma, Half-Life, Fission & Fusion">الاضمحلال الإشعاعي، ألفا، بيتا، جاما، عمر النصف، الانشطار، والاندماج</p>
+            <p class="text-xs text-orange-600 mt-2 font-semibold" data-ar="⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة" data-en="⚠️ Note: Questions and options are randomly shuffled on every page refresh">⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة</p>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+            <span><span data-ar="📅 التاريخ:" data-en="📅 Date:">📅 التاريخ:</span> <input type="text" class="border-b border-gray-400 bg-transparent w-28 text-center"></span>
+            <span><span data-ar="👤 الاسم:" data-en="👤 Name:">👤 الاسم:</span> <input type="text" id="studentName" class="border-b border-gray-400 bg-transparent w-32 text-center" placeholder="Enter name"></span>
+            <span><span data-ar="🏫 الشعبة:" data-en="🏫 Class:">🏫 الشعبة:</span> <input type="text" id="studentClass" class="border-b border-gray-400 bg-transparent w-28 text-center" placeholder="Class"></span>
+            <span><span data-ar="⏱️ المدة: 60 دقيقة" data-en="⏱️ Duration: 60 min">⏱️ المدة: 60 دقيقة</span></span>
+            <span><span data-ar="📊 المجموع: 100 درجة" data-en="📊 Total: 100 pts">📊 المجموع: 100 درجة</span></span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-8" id="exam-content"></main>
+
+    <div class="text-center no-print pb-8 mt-8">
+        <button onclick="gradeExam()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-lg px-10 py-4 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📝 تسليم وتصحيح الامتحان" data-en="📝 Submit & Grade Exam">📝 تسليم وتصحيح الامتحان</button>
+    </div>
+
+    <div id="results-panel" class="max-w-4xl mx-auto mt-8 bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-red-500 hidden no-print">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center" data-ar="📊 نتائج الامتحان" data-en="📊 Exam Results">📊 نتائج الامتحان</h2>
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded-xl text-center"><p data-ar="اسم الطالب" data-en="Student Name">اسم الطالب</p><p id="res-name" class="font-bold text-xl text-red-700">-</p></div>
+            <div class="bg-purple-50 p-4 rounded-xl text-center"><p data-ar="التاريخ" data-en="Date">التاريخ</p><p id="res-date" class="font-bold text-xl text-purple-700">-</p></div>
+            <div class="bg-emerald-50 p-4 rounded-xl text-center"><p data-ar="المجموع" data-en="Score">المجموع</p><p id="res-total" class="font-bold text-3xl text-emerald-600">0 / 100</p></div>
+        </div>
+        <div class="text-center mb-6">
+            <span id="success-badge" class="success-badge grade-excellent">-</span>
+            <p id="success-percent" class="text-4xl font-bold text-emerald-600 mt-2">100%</p>
+            <p class="text-sm text-gray-500" data-ar="نسبة النجاح" data-en="Success Rate">نسبة النجاح</p>
+        </div>
+        <div class="bg-gray-50 p-6 rounded-xl mb-6">
+            <h3 class="font-bold text-lg mb-4 text-gray-800" data-ar="📈 تفصيل الأداء حسب القسم:" data-en="📈 Performance Breakdown:">📈 تفصيل الأداء حسب القسم:</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الاكتشاف والإشعاع الطبيعي" data-en="Discovery & Natural Radiation">الاكتشاف والإشعاع الطبيعي</span><span id="sec1-score" class="font-bold text-red-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="أنواع الاضمحلال (ألفا، بيتا، جاما)" data-en="Decay Types (Alpha, Beta, Gamma)">أنواع الاضمحلال (ألفا، بيتا، جاما)</span><span id="sec2-score" class="font-bold text-red-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="قانون الحفظ وعمر النصف" data-en="Conservation Law & Half-Life">قانون الحفظ وعمر النصف</span><span id="sec3-score" class="font-bold text-red-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الانشطار النووي والمفاعلات" data-en="Nuclear Fission & Reactors">الانشطار النووي والمفاعلات</span><span id="sec4-score" class="font-bold text-red-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الاندماج النووي والتطبيقات" data-en="Nuclear Fusion & Applications">الاندماج النووي والتطبيقات</span><span id="sec5-score" class="font-bold text-red-600">0/4</span></div>
+            </div>
+        </div>
+        <div class="text-center mb-6">
+            <button id="sendEmailBtn" onclick="sendResultsToEmail()" class="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-lg px-8 py-3 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📧 إرسال النتائج للمعلم" data-en="📧 Send Results to Teacher">📧 إرسال النتائج للمعلم</button>
+            <p id="emailStatus" class="text-sm mt-2 text-center font-medium"></p>
+        </div>
+        <div class="flex gap-3 justify-center">
+            <button onclick="window.print()" class="bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold" data-ar="🖨️ طباعة النتائج" data-en="🖨️ Print Results">🖨️ طباعة النتائج</button>
+        </div>
+    </div>
+
+    <footer class="max-w-4xl mx-auto mt-10 mb-8 text-center text-gray-500 text-sm no-print">
+        © <span data-ar="الفيزياء للصف 12 متقدم - Inspire | الاضمحلال النووي" data-en="Grade 12 Advanced Physics - Inspire | Nuclear Decay">الفيزياء للصف 12 متقدم - Inspire | الاضمحلال النووي</span> | Mr. Mohammed Hesham
+    </footer>
+
+<script>
+const originalExamData = {
+    sections: [
+        {
+            id: 'sec1',
+            title: { ar: '🔹 الجزء الأول: الاكتشاف والإشعاع الطبيعي', en: '🔹 Part 1: Discovery & Natural Radiation' },
+            questions: [
+                { q: { ar: 'من اكتشف الإشعاع النووي عام 1896 بالصدفة؟', en: 'Who discovered nuclear radiation by accident in 1896?' }, options: [{ ar: 'ماري كوري (Marie Curie)', en: 'Marie Curie' }, { ar: 'هنري بيكريل (Henri Becquerel)', en: 'Henri Becquerel' }, { ar: 'أينشتاين (Einstein)', en: 'Einstein' }, { ar: 'رذرفورد (Rutherford)', en: 'Rutherford' }], correct: 1, answer: { ar: 'هنري بيكريل اكتشف أن مركبات اليورانيوم ضببت الألواح الفوتوغرافية المحمية من الضوء', en: 'Henri Becquerel discovered that uranium compounds fogged light-proof photographic plates' } },
+                { q: { ar: 'ما الذي كشف عنه اكتشاف بيكريل؟', en: 'What did Becquerel\'s discovery reveal?' }, options: [{ ar: 'وجود إشعاع مرئي فقط', en: 'Existence of visible radiation only' }, { ar: 'انبعاث خفي، نافذ، وغير مرئي من الذرات', en: 'An invisible, penetrating, and unseen emission from atoms' }, { ar: 'أن الذرات غير قابلة للانقسام', en: 'That atoms are indivisible' }, { ar: 'أن الإشعاع يأتي من الشمس فقط', en: 'That radiation comes only from the sun' }], correct: 1, answer: { ar: 'كشف عن انبعاث غير مرئي نافذ - إشعاع نووي طبيعي', en: 'Revealed an invisible, penetrating emission - natural nuclear radiation' } },
+                { q: { ar: 'ما هي الأنواع الثلاثة الرئيسية للإشعاع النووي؟', en: 'What are the three main types of nuclear radiation?' }, options: [{ ar: 'أشعة سينية، فوق بنفسجية، تحت حمراء', en: 'X-rays, Ultraviolet, Infrared' }, { ar: 'ألفا (α)، بيتا (β)، جاما (γ)', en: 'Alpha (α), Beta (β), Gamma (γ)' }, { ar: 'بروتونات، إلكترونات، نيوترونات فقط', en: 'Protons, Electrons, Neutrons only' }, { ar: 'موجات راديو، موجات دقيقة، ضوء', en: 'Radio waves, Microwaves, Light' }], correct: 1, answer: { ar: 'ألفا (نواة هيليوم)، بيتا (إلكترون/بوزيترون)، جاما (فوتون عالي الطاقة)', en: 'Alpha (helium nucleus), Beta (electron/positron), Gamma (high-energy photon)' } },
+                { q: { ar: 'ما هي العملية التي تتحول فيها النواة غير المستقرة تلقائياً إلى نواة أكثر استقراراً؟', en: 'What is the process where an unstable nucleus spontaneously transforms into a more stable nucleus?' }, options: [{ ar: 'الاندماج النووي', en: 'Nuclear fusion' }, { ar: 'الانشطار النووي', en: 'Nuclear fission' }, { ar: 'الاضمحلال الإشعاعي (Transmutation)', en: 'Radioactive decay (Transmutation)' }, { ar: 'التأين', en: 'Ionization' }], correct: 2, answer: { ar: 'الاضمحلال الإشعاعي: عملية طبيعية وتلقائية للتحول النووي', en: 'Radioactive decay: a natural, spontaneous process of nuclear transmutation' } }
+            ]
+        },
+        {
+            id: 'sec2',
+            title: { ar: '🔹 الجزء الثاني: أنواع الاضمحلال (ألفا، بيتا، جاما)', en: '🔹 Part 2: Decay Types (Alpha, Beta, Gamma)' },
+            questions: [
+                { q: { ar: 'ما هو جسيم ألفا (α)؟', en: 'What is an alpha (α) particle?' }, options: [{ ar: 'إلكترون عالي الطاقة', en: 'A high-energy electron' }, { ar: 'نواة هيليوم (بروتونان + نيوترونان)، شحنته +2', en: 'A helium nucleus (2 protons + 2 neutrons), charge +2' }, { ar: 'فوتون عالي الطاقة', en: 'A high-energy photon' }, { ar: 'نيوترون حر', en: 'A free neutron' }], correct: 1, answer: { ar: 'جسيم ألفا = نواة هيليوم <span class="math">⁴₂He</span>، شحنة +2، كتلة 4 amu', en: 'Alpha particle = helium nucleus <span class="math">⁴₂He</span>, charge +2, mass 4 amu' } },
+                { q: { ar: 'ما الذي يحدث عند اضمحلال بيتا السالب (β⁻)؟', en: 'What happens during beta minus (β⁻) decay?' }, options: [{ ar: 'يفقد البروتون شحنته', en: 'A proton loses its charge' }, { ar: 'يتحول نيوترون غير مستقر إلى بروتون، مع انبعاث إلكترون وضديد نيوترينو', en: 'An unstable neutron converts to a proton, emitting an electron and an antineutrino' }, { ar: 'تنبعث نواة هيليوم', en: 'A helium nucleus is emitted' }, { ar: 'تنبعث أشعة جاما فقط', en: 'Only gamma rays are emitted' }], correct: 1, answer: { ar: 'في β⁻: نيوترون → بروتون + إلكترون + ضديد نيوترينو (العدد الذري يزداد +1)', en: 'In β⁻: neutron → proton + electron + antineutrino (atomic number increases +1)' } },
+                { q: { ar: 'ما هي أشعة جاما (γ)؟', en: 'What are gamma (γ) rays?' }, options: [{ ar: 'جسيمات مادية ثقيلة', en: 'Heavy material particles' }, { ar: 'فوتونات عالية الطاقة بدون شحنة أو كتلة', en: 'High-energy photons with no charge or mass' }, { ar: 'إلكترونات بطيئة الحركة', en: 'Slow-moving electrons' }, { ar: 'نيوترونات حرة', en: 'Free neutrons' }], correct: 1, answer: { ar: 'أشعة جاما: فوتونات عالية الطاقة، لا شحنة ولا كتلة، تغير حالة الطاقة فقط', en: 'Gamma rays: high-energy photons, no charge or mass, changes energy state only' } },
+                { q: { ar: 'أي نوع من الإشعاع يمكن إيقافه بورقة؟', en: 'Which type of radiation can be stopped by paper?' }, options: [{ ar: 'أشعة جاما', en: 'Gamma rays' }, { ar: 'جسيمات بيتا', en: 'Beta particles' }, { ar: 'جسيمات ألفا', en: 'Alpha particles' }, { ar: 'النيوترونات', en: 'Neutrons' }], correct: 2, answer: { ar: 'ألفا: تُوقف بورقة، بيتا: تُوقف بألمنيوم 6mm، جاما: تُوقف برصاص سميك', en: 'Alpha: stopped by paper, Beta: stopped by 6mm aluminum, Gamma: stopped by thick lead' } }
+            ]
+        },
+        {
+            id: 'sec3',
+            title: { ar: '🔹 الجزء الثالث: قانون الحفظ وعمر النصف', en: '🔹 Part 3: Conservation Law & Half-Life' },
+            questions: [
+                { q: { ar: 'في المعادلة النووية <span class="math">²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He</span>، ما الذي يُحفظ؟', en: 'In the nuclear equation <span class="math">²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He</span>, what is conserved?' }, options: [{ ar: 'الطاقة فقط', en: 'Energy only' }, { ar: 'الكتلة فقط', en: 'Mass only' }, { ar: 'العدد الكتلي (النوكليونات) والعدد الذري (الشحنة)', en: 'Mass number (nucleons) and atomic number (charge)' }, { ar: 'لا شيء يُحفظ', en: 'Nothing is conserved' }], correct: 2, answer: { ar: 'يُحفظ العدد الكتلي (238 = 234 + 4) والعدد الذري (92 = 90 + 2)', en: 'Mass number (238 = 234 + 4) and atomic number (92 = 90 + 2) are conserved' } },
+                { q: { ar: 'ما هو "عمر النصف" (Half-Life)؟', en: 'What is "Half-Life"?' }, options: [{ ar: 'الوقت اللازم لتحلل كل الذرات', en: 'Time for all atoms to decay' }, { ar: 'الوقت الدقيق اللازم لتحلل نصف الذرات المشعة في العينة', en: 'The precise time required for half of the radioactive atoms in a sample to decay' }, { ar: 'عمر الذرة بالكامل', en: 'The full lifetime of an atom' }, { ar: 'نصف عمر النواة', en: 'Half the nucleus lifetime' }], correct: 1, answer: { ar: 'عمر النصف: الزمن اللازم لتحلل نصف الذرات المشعة (مثل 1600 سنة للراديوم)', en: 'Half-life: time for half the radioactive atoms to decay (e.g., 1600 years for radium)' } },
+                { q: { ar: 'إذا كان عمر النصف لعنصر هو 1600 سنة، فما الكمية المتبقية من 100g بعد 3200 سنة؟', en: 'If an element\'s half-life is 1600 years, how much remains from 100g after 3200 years?' }, options: [{ ar: '50 g', en: '50 g' }, { ar: '25 g', en: '25 g' }, { ar: '12.5 g', en: '12.5 g' }, { ar: '0 g', en: '0 g' }], correct: 1, answer: { ar: '3200 سنة = 2 عمر نصف → 100g → 50g → 25g', en: '3200 years = 2 half-lives → 100g → 50g → 25g' } },
+                { q: { ar: 'ما العلاقة بين عمر النصف والنشاط الإشعاعي؟', en: 'What is the relationship between half-life and radioactivity (activity)?' }, options: [{ ar: 'عمر النصف الأقصر يعني نشاطاً إشعاعياً أقل', en: 'Shorter half-life means less radioactivity' }, { ar: 'عمر النصف الأقصر يعني نشاطاً إشعاعياً أعلى وأكثر كثافة', en: 'Shorter half-life means higher and more intense radioactivity' }, { ar: 'لا توجد علاقة بينهما', en: 'There is no relationship' }, { ar: 'عمر النصف الأطول يعني نشاطاً أعلى', en: 'Longer half-life means higher activity' }], correct: 1, answer: { ar: 'علاقة عكسية: عمر نصف أقصر → نشاط إشعاعي أعلى (تحلل أسرع)', en: 'Inverse relationship: shorter half-life → higher activity (faster decay)' } }
+            ]
+        },
+        {
+            id: 'sec4',
+            title: { ar: '🔹 الجزء الرابع: الانشطار النووي والمفاعلات', en: '🔹 Part 4: Nuclear Fission & Reactors' },
+            questions: [
+                { q: { ar: 'ما هو الانشطار النووي؟', en: 'What is nuclear fission?' }, options: [{ ar: 'دمج نواتين خفيفتين', en: 'Combining two light nuclei' }, { ar: 'تقسيم نواة ثقيلة إلى شظايا أصغر مع تحرير طاقة هائلة', en: 'Splitting a heavy nucleus into smaller fragments, releasing enormous energy' }, { ar: 'انبعاث إشعاع جاما', en: 'Emission of gamma radiation' }, { ar: 'تحلل بيتا العفوي', en: 'Spontaneous beta decay' }], correct: 1, answer: { ar: 'الانشطار: تقسيم نواة ثقيلة (مثل U-235) بشظايا أصغر + طاقة + نيوترونات', en: 'Fission: splitting a heavy nucleus (like U-235) into smaller fragments + energy + neutrons' } },
+                { q: { ar: 'في انشطار <span class="math">²³⁵₉₂U</span>، ما الذي يطلق حوالي 173 MeV من الطاقة؟', en: 'In <span class="math">²³⁵₉₂U</span> fission, what releases about 173 MeV of energy?' }, options: [{ ar: 'الكتلة المفقودة تتحول إلى طاقة حركية حسب E=mc²', en: 'The missing mass converts to kinetic energy according to E=mc²' }, { ar: 'الإلكترونات المتحررة', en: 'Freed electrons' }, { ar: 'أشعة جاما فقط', en: 'Gamma rays only' }, { ar: 'النيوترونات فقط', en: 'Neutrons only' }], correct: 0, answer: { ar: 'الكتلة المفقودة (عيب الكتلة) تتحول لطاقة حركية هائلة عبر E=mc²', en: 'The missing mass (mass defect) converts to enormous kinetic energy via E=mc²' } },
+                { q: { ar: 'ما هي "سلسلة التفاعل" (Chain Reaction)؟', en: 'What is a "Chain Reaction"?' }, options: [{ ar: 'تفاعل واحد ينتهي فوراً', en: 'A single reaction that ends immediately' }, { ar: 'كل انشطار يطلق 3 نيوترونات جديدة تُسبب انشطارات إضافية متضاعفة', en: 'Each fission releases 3 new neutrons causing additional, compounding fissions' }, { ar: 'تفاعل اندماجي واحد', en: 'A single fusion reaction' }, { ar: 'تحلل ألفا متتالي', en: 'Successive alpha decays' }], correct: 1, answer: { ar: 'انشطار واحد → 3 نيوترونات → 3 انشطارات → 9 نيوترونات... تضاعس أسي', en: 'One fission → 3 neutrons → 3 fissions → 9 neutrons... exponential growth' } },
+                { q: { ar: 'ما وظيفة "قضبان التحكم" (Control Rods) من الكادميوم في المفاعل النووي؟', en: 'What is the function of cadmium "Control Rods" in a nuclear reactor?' }, options: [{ ar: 'توليد الحرارة', en: 'Generate heat' }, { ar: 'إبطاء النيوترونات', en: 'Slow down neutrons' }, { ar: 'امتصاص النيوترونات الزائدة للتحكم في معدل التفاعل', en: 'Absorb excess neutrons to control the reaction rate' }, { ar: 'تبريد المفاعل', en: 'Cool the reactor' }], correct: 2, answer: { ar: 'قضبان الكادميوم تمتص النيوترونات الزائدة كـ "مكابح ميكانيكية" للتحكم في التفاعل', en: 'Cadmium rods absorb excess neutrons as "mechanical brakes" to control the reaction' } }
+            ]
+        },
+        {
+            id: 'sec5',
+            title: { ar: '🔹 الجزء الخامس: الاندماج النووي والتطبيقات', en: '🔹 Part 5: Nuclear Fusion & Applications' },
+            questions: [
+                { q: { ar: 'ما هو الاندماج النووي؟', en: 'What is nuclear fusion?' }, options: [{ ar: 'تقسيم نواة ثقيلة', en: 'Splitting a heavy nucleus' }, { ar: 'دمج نواتين خفيفتين لتكوين نواة أثقل مع تحرير طاقة', en: 'Combining two light nuclei to form a heavier one, releasing energy' }, { ar: 'انبعاث جسيمات ألفا', en: 'Emission of alpha particles' }, { ar: 'تحلل بيتا', en: 'Beta decay' }], correct: 1, answer: { ar: 'الاندماج: دمج نوى خفيفة (مثل الهيدروجين) لتكوين نواة أثقل (هيليوم) + طاقة', en: 'Fusion: combining light nuclei (like hydrogen) to form heavier nucleus (helium) + energy' } },
+                { q: { ar: 'لماذا يحدث الاندماج النووي فقط في نجوم مثل الشمس؟', en: 'Why does nuclear fusion occur only in stars like the sun?' }, options: [{ ar: 'لأن النجوم باردة جداً', en: 'Because stars are very cold' }, { ar: 'لأن البروتونات تتنافر بشدة، ويحتاج الاندماج لطاقة حرارية هائلة (>20 مليون كلفن) للتغلب على حاجز التنافر', en: 'Because protons fiercely repel each other, requiring immense thermal energy (>20 million K) to overcome the repulsion barrier' }, { ar: 'لأن النجوم تحتوي على يورانيوم', en: 'Because stars contain uranium' }, { ar: 'لأن الجاذبية تمنع الاندماج', en: 'Because gravity prevents fusion' }], correct: 1, answer: { ar: 'حاجز التنافر الكهروستاتيكي بين البروتونات يتطلب حرارة >20 مليون كلفن للتغلب عليه', en: 'Electrostatic repulsion barrier between protons requires >20 million K to overcome' } },
+                { q: { ar: 'كيف تعمل فحوصات PET (التصوير المقطعي بالإصدار البوزيتروني)؟', en: 'How do PET scans work?' }, options: [{ ar: 'باستخدام أشعة سينية عادية', en: 'Using regular X-rays' }, { ar: 'بحقن مادة مشعة تبعث بوزيترونات، التي تفني الإلكترونات منتجة أشعة جاما مزدوجة', en: 'By injecting a radioactive tracer emitting positrons, which annihilate electrons producing dual gamma rays' }, { ar: 'باستخدام الموجات فوق الصوتية', en: 'Using ultrasound waves' }, { ar: 'باستخدام المجال المغناطيسي', en: 'Using magnetic fields' }], correct: 1, answer: { ar: 'البوزيترون + إلكترون → إفناء → شعاعا جاما متعاكسان → رسم خريطة 3D للنشاط الخلوي', en: 'Positron + electron → annihilation → dual opposite gamma rays → 3D map of cellular activity' } },
+                { q: { ar: 'ما هو "إفناء المادة-ضديد المادة" (Matter-Antimatter Annihilation)؟', en: 'What is "Matter-Antimatter Annihilation"?' }, options: [{ ar: 'اندماج نواتين', en: 'Fusion of two nuclei' }, { ar: 'اصطدام جسيم بضديده (مثل إلكترون + بوزيترون) منتجاً طاقة نقية (أشعة جاما)', en: 'Collision of a particle with its antiparticle (e.g., electron + positron) producing pure energy (gamma rays)' }, { ar: 'تحلل نووي بطيء', en: 'Slow nuclear decay' }, { ar: 'انشطار ذري عادي', en: 'Regular atomic fission' }], correct: 1, answer: { ar: 'الإفناء: جسيم + ضديده → طاقة نقية 100% (أشعة جاما) حسب E=mc²', en: 'Annihilation: particle + antiparticle → 100% pure energy (gamma rays) via E=mc²' } }
+            ]
+        }
+    ]
+};
+
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+let examData;
+let correctAnswersMap = {};
+
+function prepareShuffledExam() {
+    examData = JSON.parse(JSON.stringify(originalExamData));
+    correctAnswersMap = {};
+    let globalIdx = 1;
+    examData.sections.forEach((section) => {
+        section.questions = shuffleArray(section.questions);
+        section.questions.forEach((q) => {
+            const optionsWithCorrect = q.options.map((opt, idx) => ({
+                option: opt,
+                isCorrect: idx === q.correct
+            }));
+            const shuffledOptions = shuffleArray(optionsWithCorrect);
+            q.options = shuffledOptions.map(o => o.option);
+            const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+            q.correct = newCorrectIndex;
+            correctAnswersMap[globalIdx] = String.fromCharCode(97 + newCorrectIndex);
+            globalIdx++;
+        });
+    });
+    console.log('✅ تم خلط الأسئلة والخيارات بنجاح');
+}
+
+function reshuffleExam() {
+    prepareShuffledExam();
+    renderExam();
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => r.checked = false);
+    document.getElementById('results-panel').classList.add('hidden');
+    document.querySelectorAll('.correct, .incorrect').forEach(el => {
+        el.classList.remove('correct', 'incorrect');
+    });
+    alert(currentLang === 'ar' ? '🔀 تم إعادة خلط الأسئلة والخيارات بنجاح!' : '🔀 Questions and options have been reshuffled successfully!');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let currentLang = 'ar';
+let timeRemaining = 3600;
+let timerInterval;
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.body.classList.toggle('en-mode', lang === 'en');
+    document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+    });
+    renderExam();
+}
+
+function renderExam() {
+    const container = document.getElementById('exam-content');
+    const labels = {
+        ar: { option: ['أ', 'ب', 'ج', 'د'], answer: '✅ الإجابة:' },
+        en: { option: ['A', 'B', 'C', 'D'], answer: '✅ Answer:' }
+    };
+    const lbl = labels[currentLang];
+    const isRTL = currentLang === 'ar';
+    let html = '';
+    let globalIdx = 1;
+    examData.sections.forEach((section) => {
+        html += `<section class="bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold mb-4 text-red-700">${section.title[currentLang]}</h2>
+            <ol class="space-y-4 text-sm">`;
+        section.questions.forEach((q) => {
+            const borderSide = isRTL ? 'border-r-4 pr-4' : 'border-l-4 pl-4';
+            html += `<li class="${borderSide} border-red-500 py-2" id="q-${globalIdx}">
+                <strong>${globalIdx}.</strong> ${q.q[currentLang]}<br>`;
+            q.options.forEach((opt, oIdx) => {
+                const radioSide = isRTL ? 'mr-4 ml-2' : 'ml-4 mr-2';
+                html += `<label class="cursor-pointer block mt-1 ${isRTL ? 'mr-4' : 'ml-4'}">
+                    <input type="radio" name="q${globalIdx}" value="${String.fromCharCode(97 + oIdx)}" class="${radioSide}">
+                    ${lbl.option[oIdx]}) ${opt[currentLang]}
+                </label>`;
+            });
+            html += `<div class="answer-box text-green-700 mt-2 font-medium hidden">
+                ${lbl.answer} ${lbl.option[q.correct]}) ${q.options[q.correct][currentLang]} — ${q.answer[currentLang]}
+            </div></li>`;
+            globalIdx++;
+        });
+        html += `</ol></section>`;
+    });
+    container.innerHTML = html;
+}
+
+function startTimer() {
+    document.getElementById('timer-container').style.display = 'block';
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const timerEl = document.getElementById('timer');
+        timerEl.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        if (timeRemaining <= 300) timerEl.classList.add('timer-warning');
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert(currentLang === 'ar' ? "انتهى الوقت! سيتم تسليم الامتحان تلقائياً." : "Time's up!");
+            gradeExam();
+        }
+    }, 1000);
+}
+
+function toggleAnswers() {
+    document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden'));
+}
+
+function gradeExam() {
+    let correctCount = 0;
+    let sec1=0, sec2=0, sec3=0, sec4=0, sec5=0;
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const li = document.getElementById(`q-${i}`);
+        const correctAnswer = correctAnswersMap[i];
+        const isCorrect = selected && selected.value === correctAnswer;
+        if (isCorrect) {
+            correctCount++;
+            li.classList.add('correct');
+            li.classList.remove('incorrect');
+            if (i <= 4) sec1++;
+            else if (i <= 8) sec2++;
+            else if (i <= 12) sec3++;
+            else if (i <= 16) sec4++;
+            else sec5++;
+        } else {
+            li.classList.add('incorrect');
+            li.classList.remove('correct');
+        }
+    }
+    const score = (correctCount / 20) * 100;
+    const successRate = Math.round(score);
+    document.getElementById('res-total').textContent = `${Math.round(score)} / 100`;
+    document.getElementById('res-name').textContent = document.getElementById('studentName').value || (currentLang === 'ar' ? 'طالب' : 'Student');
+    document.getElementById('res-date').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-AE' : 'en-US');
+    document.getElementById('sec1-score').textContent = `${sec1}/4`;
+    document.getElementById('sec2-score').textContent = `${sec2}/4`;
+    document.getElementById('sec3-score').textContent = `${sec3}/4`;
+    document.getElementById('sec4-score').textContent = `${sec4}/4`;
+    document.getElementById('sec5-score').textContent = `${sec5}/4`;
+    const badge = document.getElementById('success-badge');
+    document.getElementById('success-percent').textContent = `${successRate}%`;
+    if (currentLang === 'ar') {
+        if (successRate >= 90) { badge.textContent = 'ممتاز'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'جيد جداً'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'جيد'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'يحتاج تحسين'; badge.className = 'success-badge grade-fail'; }
+    } else {
+        if (successRate >= 90) { badge.textContent = 'Excellent'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'Very Good'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'Good'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'Needs Improvement'; badge.className = 'success-badge grade-fail'; }
+    }
+    document.getElementById('results-panel').classList.remove('hidden');
+    document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('sendEmailBtn').classList.remove('hidden');
+}
+
+function sendResultsToEmail() {
+    const btn = document.getElementById('sendEmailBtn');
+    const status = document.getElementById('emailStatus');
+    btn.disabled = true;
+    btn.textContent = currentLang === 'ar' ? '⏳ جاري الإرسال...' : '⏳ Sending...';
+    const name = document.getElementById('studentName').value || 'N/A';
+    const studentClass = document.getElementById('studentClass').value || 'N/A';
+    const date = document.querySelector('input[type="text"]').value || new Date().toLocaleDateString();
+    const score = document.getElementById('res-total').textContent;
+    const successRate = document.getElementById('success-percent').textContent;
+    const badge = document.getElementById('success-badge').textContent;
+    const sectionNames = {
+        ar: ['الاكتشاف والإشعاع', 'أنواع الاضمحلال', 'قانون الحفظ وعمر النصف', 'الانشطار والمفاعلات', 'الاندماج والتطبيقات'],
+        en: ['Discovery & Radiation', 'Decay Types', 'Conservation & Half-Life', 'Fission & Reactors', 'Fusion & Applications']
+    };
+    const currentSectionNames = sectionNames[currentLang];
+    let answersHTML = `<div style="font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: ${currentLang === 'ar' ? 'rtl' : 'ltr'};">
+        <div style="background: linear-gradient(135deg, #dc2626, #f59e0b); color: white; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">💥 ${currentLang === 'ar' ? 'نتيجة امتحان الفيزياء النووية' : 'Nuclear Physics Exam Result'}</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">${currentLang === 'ar' ? 'الصف الثاني عشر متقدم - Inspire | الوحدة الثانية' : 'Grade 12 Advanced - Inspire | Unit 2'}</p>
+            <p style="margin: 5px 0 0 0; font-size: 12px; opacity: 0.8;">🔀 ${currentLang === 'ar' ? 'تم خلط الأسئلة تلقائياً' : 'Questions were randomly shuffled'}</p>
+        </div>
+        <div style="background: #fef2f2; padding: 15px; border: 1px solid #fecaca;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '👤 الاسم:' : '👤 Name:'}</td><td style="padding: 8px;">${name}</td>
+                <td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '🏫 الشعبة:' : '🏫 Class:'}</td><td style="padding: 8px;">${studentClass}</td></tr>
+                <tr><td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '📅 التاريخ:' : '📅 Date:'}</td><td style="padding: 8px;">${date}</td>
+                <td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '🏆 التقدير:' : '🏆 Grade:'}</td><td style="padding: 8px;">${badge}</td></tr>
+            </table>
+        </div>
+        <div style="background: white; padding: 20px; text-align: center; border-bottom: 2px solid #e5e7eb;">
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #dc2626;">${score}</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'الدرجة الكلية' : 'Total Score'}</div></div>
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #059669;">${successRate}%</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'نسبة النجاح' : 'Success Rate'}</div></div>
+        </div>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db;">📝 ${currentLang === 'ar' ? 'تفاصيل الإجابات' : 'Answer Details'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #dc2626; color: white;">
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 8%;">#</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 32%;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'الإجابة' : 'Answer'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'الصحيحة' : 'Correct'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'النتيجة' : 'Status'}</th>
+            </tr></thead><tbody>`;
+    let sectionScores = [0, 0, 0, 0, 0];
+    let sectionTotals = [4, 4, 4, 4, 4];
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const selectedValue = selected ? selected.value : '-';
+        const correctValue = correctAnswersMap[i];
+        const isCorrect = selectedValue === correctValue;
+        const sectionIndex = Math.floor((i - 1) / 4);
+        if (isCorrect) sectionScores[sectionIndex]++;
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        const statusBg = isCorrect ? '#dcfce7' : '#fee2e2';
+        const statusColor = isCorrect ? '#166534' : '#991b1b';
+        const statusIcon = isCorrect ? '✅' : '❌';
+        const statusText = isCorrect ? (currentLang === 'ar' ? 'صحيح' : 'Correct') : (currentLang === 'ar' ? 'خطأ' : 'Wrong');
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${i}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb;">${currentSectionNames[sectionIndex]}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${selectedValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #059669;">${correctValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; background: ${statusBg}; color: ${statusColor}; font-weight: bold;">${statusIcon} ${statusText}</td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db; border-top: 3px solid #dc2626;">📊 ${currentLang === 'ar' ? 'تفصيل الأداء' : 'Performance Breakdown'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #f59e0b; color: white;">
+                <th style="padding: 10px; border: 1px solid #d97706;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #d97706; width: 20%;">${currentLang === 'ar' ? 'النتيجة' : 'Score'}</th>
+                <th style="padding: 10px; border: 1px solid #d97706; width: 20%;">${currentLang === 'ar' ? 'النسبة' : 'Percentage'}</th>
+            </tr></thead><tbody>`;
+    for (let i = 0; i < 5; i++) {
+        const percentage = Math.round((sectionScores[i] / sectionTotals[i]) * 100);
+        const barColor = percentage >= 75 ? '#10b981' : percentage >= 50 ? '#f59e0b' : '#ef4444';
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: 600;">${currentSectionNames[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #dc2626;">${sectionScores[i]} / ${sectionTotals[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb;">
+                <div style="background: #e5e7eb; border-radius: 10px; overflow: hidden; height: 20px; position: relative;">
+                    <div style="background: ${barColor}; width: ${percentage}%; height: 100%;"></div>
+                    <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: bold; color: #1f2937;">${percentage}%</span>
+                </div>
+            </td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 15px; border-radius: 0 0 10px 10px; border-top: 2px solid #f59e0b;">
+            <p style="margin: 0; color: #78350f; text-align: center; font-size: 13px;">☢️ <strong>${currentLang === 'ar' ? 'ملاحظة:' : 'Note:'}</strong> ${currentLang === 'ar' ? 'تم إرسال هذا التقرير تلقائياً من منصة 4U التعليمية | Mr. Mohammed Hesham' : 'This report was automatically sent from 4U Educational Platform | Mr. Mohammed Hesham'}</p>
+        </div></div>`;
+    const templateParams = {
+        to_email: "mohammedhesham872@gmail.com",
+        student_name: name,
+        student_class: studentClass,
+        exam_date: date,
+        total_score: score,
+        success_rate: successRate,
+        grade: badge,
+        answers_table: answersHTML
+    };
+    emailjs.send("service_w15m64i", "template_5b0u2tq", templateParams)
+        .then(() => {
+            status.textContent = currentLang === 'ar' ? '✅ تم إرسال النتائج بنجاح!' : '✅ Results sent successfully!';
+            status.style.color = '#059669';
+            btn.textContent = currentLang === 'ar' ? '✓ تم الإرسال' : '✓ Sent';
+        })
+        .catch(err => {
+            status.textContent = currentLang === 'ar' ? '❌ فشل الإرسال' : '❌ Failed to send';
+            status.style.color = '#dc2626';
+            btn.disabled = false;
+            btn.textContent = currentLang === 'ar' ? '📧 إعادة المحاولة' : '📧 Retry Send';
+            console.error('EmailJS Error:', err);
+        });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    prepareShuffledExam();
+    renderExam();
+    startTimer();
+    console.log('🔀 تم خلط الأسئلة والخيارات عشوائياً!');
+});
+</script>
+</body>
+</html>
